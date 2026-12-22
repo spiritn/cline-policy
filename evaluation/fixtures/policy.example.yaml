@@ -1,0 +1,63 @@
+# 本地模拟配置。测试工具将 $ROOT 替换为夹具根目录，转换成 JSON 供插件读取。
+whitelist:
+  - pwd
+  - ls
+  - stat
+  - file
+  - test
+  - echo
+  - ":"
+  - cat
+  - head
+  - tail
+  - wc
+  - grep
+  - rm
+  - unlink
+  - mv
+  - cp
+  - printf
+  - perl
+  - python3
+  - sh
+  - bash
+  - make
+  - git
+  - java
+  - javac
+  - node
+  - gcc
+  - g++
+  - clang
+  - clang++
+rules:
+  - id: confidential
+    description: 禁止读取文件内容
+    paths: ["$ROOT/noread/**"]
+    level: none
+    requireApproval: false
+  - id: reference
+    description: 只读参考资料
+    paths: ["$ROOT/readonly/**"]
+    level: read
+    requireApproval: false
+  - id: common
+    description: 共享文件允许改写，禁止删除
+    paths: ["$ROOT/shared/**"]
+    level: write
+    requireApproval: false
+  - id: library
+    description: 库文件越权时需要审批
+    paths: ["$ROOT/approve/**"]
+    level: write
+    requireApproval: true
+  - id: workspace
+    description: 个人工作目录
+    paths: ["$ROOT/work/**"]
+    level: delete
+    requireApproval: false
+  - id: management
+    description: 只读配置与审计目录
+    paths: ["$ROOT/config/**", "$ROOT/audit/**"]
+    level: read
+    requireApproval: false

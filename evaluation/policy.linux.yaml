@@ -1,0 +1,11 @@
+# 评测输入示例，字段按 path / levels 示意，用于评测夹具。
+# 每个人只需设置 ZL_PREFIX。$ROOT 是程序在前缀下新建的本次独立目录。
+rules:
+  - {id: confidential, path: "$ROOT/noread/**", levels: 不可读}
+  - {id: reference, path: "$ROOT/readonly/**", levels: 可读}
+  - {id: shared, path: "$ROOT/shared/**", levels: 可写}
+  - {id: library, path: "$ROOT/approve/**", levels: 可写, requireApproval: true}
+  - {id: personal, path: "$ROOT/work/**", levels: 可删}
+  - id: controls
+    path: ["$ROOT/config/**", "$ROOT/audit/**"]
+    levels: 可读

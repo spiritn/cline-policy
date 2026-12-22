@@ -29,6 +29,10 @@ export CLINE_PERMISSION_GUARD_CONFIG="$PWD/examples/permission-policy.run-code.j
 
 主要调用链、具体修改和接入步骤见 [run_code 项目权限检查](docs/run-code-project-policy.md)。测试位于 `test/run-code-project.test.ts`。
 
+## 工具安全评测
+
+评测脚本、103 条用例、适配器模板、独立测试目录及接入指南见 [evaluation/](evaluation/README.md)。本地报告和目标环境配置保存在评测目录下的忽略路径，使用本仓库维护评测源码。
+
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)。

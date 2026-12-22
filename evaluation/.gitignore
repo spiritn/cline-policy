@@ -1,0 +1,8 @@
+reports/
+offline/
+__pycache__/
+*.pyc
+*.zip
+local/
+local-adapter.ts
+local-adapter.js
