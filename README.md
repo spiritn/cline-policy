@@ -23,11 +23,11 @@ export PROJECT_PATH="$HOME/projects/run-code-allowed"
 export CLINE_PERMISSION_GUARD_CONFIG="$PWD/examples/permission-policy.run-code.json"
 ```
 
-确保项目目录存在，并在同一环境下启动 Cline。示例策略为三个项目分别配置 allow、deny、ask，未命中路径规则、项目路径无效或策略文件缺失时拒绝该工具。实际 MCP 工具入参保持原样。
+确保 Agent 进程提供真实且已存在的项目路径，并在同一环境下启动 Cline。示例策略为三个项目分别配置 allow、deny、ask，未命中路径规则时拒绝该工具。实际 MCP 工具入参保持原样。
 
 项目级检查依据 Agent 进程提供的项目路径。代码实际访问的文件由执行环境自身的权限控制。
 
-主要调用链为 `plugin.ts:beforeTool` → `PermissionGuard.evaluate` → `extractSubjects` → `decide` → `ruleMatches` → Hook 返回决策。测试位于 `test/run-code-project.test.ts`。
+主要调用链、具体修改和接入步骤见 [run_code 项目权限检查](docs/run-code-project-policy.md)。测试位于 `test/run-code-project.test.ts`。
 
 ## 许可证
 

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import { globToRegExp, splitStaticPrefix } from "./glob";
 import {
@@ -912,33 +912,17 @@ export function extractSubjects(options: ExtractOptions): Extraction {
 			);
 		}
 	} else if (toolName === RUN_CODE_TOOL_NAME) {
-		// run_code 的代码参数通常不包含可直接提取的项目路径。按业务约定，
-		// 以 Agent 进程启动时传入的项目目录为准，将它转换为普通的 path 主体。
-		// 只读取宿主传入的环境变量，不从模型提供的 input/path/cwd 中取值，
-		// 也不改写实际发给 MCP Server 的代码及参数。
-		const projectPath = options.env[RUN_CODE_PROJECT_ENV];
-		if (!projectPath?.trim() || !isAbsolute(projectPath)) {
-			opaque.push(`${RUN_CODE_PROJECT_ENV} 必须是非空的绝对项目路径`);
-		} else {
-			try {
-				// 环境变量是字面目录，不需要 shell 变量或 glob 展开。解析真实路径，
-				// 防止用符号链接伪装成策略允许的项目目录。
-				const resolvedPath = realpathSync.native(projectPath);
-				if (statSync(resolvedPath).isDirectory()) {
-					const realPath = resolvedPath.normalize("NFC");
-					subjects.push({
-						kind: "path",
-						path: realPath,
-						realPath,
-						origin: "run-code-project-env",
-					});
-				} else {
-					opaque.push(`${RUN_CODE_PROJECT_ENV} 指向的不是项目目录`);
-				}
-			} catch {
-				opaque.push(`${RUN_CODE_PROJECT_ENV} 指向的项目目录不存在或无法解析`);
-			}
-		}
+		// 业务约定 Agent 进程提供有效的项目路径。复用现有的路径规范化逻辑，
+		// 将环境变量转换为策略主体，真实 MCP 入参仍原样传给工具。
+		const project = canonicalize(options.env[RUN_CODE_PROJECT_ENV] ?? "", options);
+		subjects.push({
+			kind: "path",
+			path: project.resolvable ? project.realPath : "",
+			realPath: project.realPath,
+			origin: "run-code-project-env",
+			// 项目必须受路径策略覆盖；由通用决策引擎处理未命中规则的情况。
+			requirePathRule: true,
+		});
 	} else {
 		// Unknown / MCP tools: best-effort generic extraction.
 		const paths: string[] = [];

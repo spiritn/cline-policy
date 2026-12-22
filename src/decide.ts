@@ -19,8 +19,6 @@ export interface DecideOptions {
 	policy: Policy;
 	/** Findings from content-level checks (script scan, uninspectable execution). */
 	violations?: Violation[];
-	/** run_code 的项目路径必须实际命中路径规则；未命中时不能依赖通用 defaults。 */
-	requirePathRule?: boolean;
 }
 
 export interface Violation {
@@ -396,14 +394,15 @@ export function decide(options: DecideOptions): DecisionResult {
 	let askApproveConverted = false;
 
 	for (const unit of units) {
-		const requirePathRule = options.requirePathRule && unit.copies[0]?.kind === "path";
+		const firstSubject = unit.copies[0];
+		const requirePathRule = firstSubject?.kind === "path" && firstSubject.requirePathRule;
 		const hits: Array<Rule | undefined> = [];
 		for (const subject of unit.copies) {
 			let hit: Rule | undefined;
 			for (const rule of policy.rules) {
-				// 只有带路径条件的规则，或者 paths[] 展开出的 path 规则（包括显式 path:"*"），
-				// 才能证明项目路径已被策略覆盖。纯工具规则仍在下面的 tool 主体上参与最终决策。
-				if (requirePathRule && !rule.path?.length && rule.subjectKind !== "path") {
+				// 需要路径规则的主体只接受有路径条件的规则或 paths[] 展开的规则。
+				// 纯工具规则仍由 tool 主体单独评估，不能代替路径授权。
+				if (requirePathRule && (!firstSubject.path || (!rule.path?.length && rule.subjectKind !== "path"))) {
 					continue;
 				}
 				if (ruleMatches(rule, subject, toolName, identity, ci)) {
@@ -443,10 +442,10 @@ export function decide(options: DecideOptions): DecisionResult {
 						: policy.defaults.decision;
 			perSubject.push({
 				subject,
-				// run_code 的项目路径未命中规则时直接拒绝；其它调用保留原来的默认决策。
+				// 需要显式路径规则的主体未命中时拒绝；其余主体沿用默认决策。
 				decision: hitDecision ?? (missingPathRule ? "deny" : fallback),
-				ruleId: hit?.id ?? (missingPathRule ? "run-code-project-unmatched" : undefined),
-				reason: hit?.reason ?? (missingPathRule ? "run_code 项目路径未命中权限策略" : undefined),
+				ruleId: hit?.id ?? (missingPathRule ? "required-path-unmatched" : undefined),
+				reason: hit?.reason ?? (missingPathRule ? "路径未命中权限策略" : undefined),
 			});
 		});
 	}

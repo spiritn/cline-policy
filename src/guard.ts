@@ -15,7 +15,7 @@ import {
 	ruleMatches,
 	type Violation,
 } from "./decide";
-import { extractSubjects, RUN_CODE_TOOL_NAME } from "./extract";
+import { extractSubjects } from "./extract";
 import { LEVEL_API_KINDS, type ApiRule } from "./levels";
 import { makeTargetsFromArgv, maskMakefile, type MakeSelection } from "./makefile";
 import { canonicalize } from "./paths";
@@ -271,7 +271,6 @@ export class PermissionGuard {
 	evaluate(options: EvaluateOptions): Evaluation {
 		const { policy } = this.refresh();
 		const cwd = options.cwd ?? this.options.workspaceRoot;
-		const isRunCode = options.toolName === RUN_CODE_TOOL_NAME;
 		const extraction = extractSubjects({
 			toolName: options.toolName,
 			input: options.input,
@@ -281,23 +280,6 @@ export class PermissionGuard {
 		});
 
 		const violations: Violation[] = [];
-		// run_code 必须有可验证的项目目录及策略文件。路径提取失败时不能只依赖
-		// defaults.unanalyzable（它可能配置成 allow/ask），否则会绕过项目权限检查。
-		if (isRunCode) {
-			if (policy.sources.length === 0) {
-				violations.push({
-					decision: "deny",
-					ruleId: "run-code-policy-missing",
-					reason: "run_code 未找到权限策略文件",
-				});
-			} else if (extraction.subjects.length === 0) {
-				violations.push({
-					decision: "deny",
-					ruleId: "run-code-project-invalid",
-					reason: extraction.opaque[0] ?? "run_code 缺少有效的项目路径",
-				});
-			}
-		}
 		const caseInsensitive = isCaseInsensitive(policy);
 		const isIgnored = (file: string): boolean =>
 			policy.scanIgnore.some((pattern) =>
@@ -745,7 +727,6 @@ export class PermissionGuard {
 			opaque: extraction.opaque,
 			policy,
 			violations,
-			requirePathRule: isRunCode,
 		});
 
 		// v4：`apply_patch` 的 Delete File / Move to 需要"可删"档位 —— 否则 write 档
@@ -821,8 +802,10 @@ export class PermissionGuard {
 		return {
 			result,
 			policy,
-			// 普通工具保持无策略文件时不干预的行为；run_code 即使无配置也必须返回拒绝。
-			enabled: isRunCode || policy.sources.length > 0,
+			// 无配置时普通主体仍保持原行为，要求路径规则的主体则返回已有的匹配结果。
+			enabled: policy.sources.length > 0 || extraction.subjects.some(
+				(subject) => subject.kind === "path" && subject.requirePathRule,
+			),
 		};
 	}
 

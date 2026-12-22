@@ -3,7 +3,6 @@ import type { AgentPlugin } from "@cline/core";
 import { resolveAuditPath } from "./audit";
 import { confirmAskResult, confirmMode } from "./confirm";
 import { resolveClineConfigDir } from "./config";
-import { RUN_CODE_TOOL_NAME } from "./extract";
 import { PermissionGuard } from "./guard";
 import type { Identity, Policy, SessionInfo } from "./types";
 
@@ -43,7 +42,7 @@ function reportOnce(policy: Policy): void {
 	if (policy.sources.length === 0 && !reported.has("no-config")) {
 		reported.add("no-config");
 		console.error(
-			"[permission-guard] no permission-policy.json found (looked in ~/.cline and <workspace>/.cline); guard is inactive for other tools, run_code is denied",
+			"[permission-guard] no permission-policy.json found (looked in ~/.cline and <workspace>/.cline)",
 		);
 	}
 }
@@ -55,10 +54,6 @@ function decideOnce(
 	env: Record<string, string | undefined>,
 ): { skip?: boolean; reason?: string; policy?: { enabled: boolean; autoApprove: boolean }; input?: unknown } | undefined {
 	if (!guard) {
-		// SDK 正常会先调用 setup 再调用 beforeTool；没有初始化的引擎无法确认项目权限。
-		if (toolName === RUN_CODE_TOOL_NAME) {
-			return { skip: true, reason: "[permission-guard] run_code 权限引擎尚未初始化" };
-		}
 		return undefined;
 	}
 	const evaluation = guard.evaluate({ toolName, input, session });
@@ -177,11 +172,6 @@ const plugin: AgentPlugin = {
 					process.env as Record<string, string | undefined>,
 				);
 			} catch (error) {
-				// run_code 的必经项目权限检查发生异常时也拒绝本次调用，不能进人工审批后绕过。
-				if (toolCall.toolName === RUN_CODE_TOOL_NAME) {
-					console.error("[permission-guard] run_code 项目权限检查失败:", error);
-					return { skip: true, reason: "[permission-guard] run_code 项目权限检查失败" };
-				}
 				// A throwing hook aborts the whole run in the host, so never let one
 				// escape. Degrading to "ask" keeps enforcement without breaking work.
 				console.error(

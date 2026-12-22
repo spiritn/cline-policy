@@ -169,7 +169,14 @@ export interface SessionInfo {
 
 /** A unit of authority the policy is evaluated against. */
 export type Subject =
-	| { kind: "path"; path: string; realPath: string; origin: string }
+	| {
+			kind: "path";
+			path: string;
+			realPath: string;
+			origin: string;
+			/** 必须命中路径规则，未命中时直接拒绝，而不是使用全局默认决策。 */
+			requirePathRule?: boolean;
+	  }
 	| {
 			kind: "command";
 			raw: string;

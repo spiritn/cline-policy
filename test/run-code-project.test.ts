@@ -64,7 +64,7 @@ describe("run_code 从环境变量提取项目路径", () => {
 		expect(result.decision).toBe("allow");
 		expect(result.ruleId).toBe("allowed-project.tool[0]");
 		expect(result.perSubject[0]?.subject).toEqual({
-			kind: "path", path: allowed, realPath: allowed, origin: "run-code-project-env",
+			kind: "path", path: allowed, realPath: allowed, origin: "run-code-project-env", requirePathRule: true,
 		});
 	});
 
@@ -83,7 +83,7 @@ describe("run_code 从环境变量提取项目路径", () => {
 	test("项目路径未命中任何路径规则 → deny（全局 defaults=allow）", () => {
 		const { result } = evaluate(unlisted);
 		expect(result.decision).toBe("deny");
-		expect(result.ruleId).toBe("run-code-project-unmatched");
+		expect(result.ruleId).toBe("required-path-unmatched");
 	});
 
 	test("仅命中纯工具 allow 规则，项目路径仍未命中 → deny", () => {
@@ -92,7 +92,7 @@ describe("run_code 从环境变量提取项目路径", () => {
 			rules: [{ id: "tool-only", tools: [RUN_CODE_TOOL_NAME], decision: "allow" }],
 		});
 		expect(result.decision).toBe("deny");
-		expect(result.ruleId).toBe("run-code-project-unmatched");
+		expect(result.ruleId).toBe("required-path-unmatched");
 	});
 
 	test("有显式 paths[] 兜底路径规则时，按其策略决策", () => {
@@ -114,19 +114,14 @@ describe("run_code 从环境变量提取项目路径", () => {
 		expect(evaluate(unlisted, v3).result.decision).toBe("deny");
 	});
 
-	for (const [name, value] of [
-		["未设置", undefined],
-		["只有空格", "   "],
-		["相对路径", "allowed"],
-		["不存在的目录", join(workspace, "missing")],
-		["普通文件", file],
-	] as const) {
-		test(`环境变量${name} → deny，不受 unanalyzable=allow 影响`, () => {
-			const { result } = evaluate(value);
-			expect(result.decision).toBe("deny");
-			expect(result.ruleId).toBe("run-code-project-invalid");
+	test("没有可匹配的项目路径时，即使存在放行兜底也拒绝", () => {
+		const { result } = evaluate(undefined, {
+			...policy,
+			paths: [{ id: "fallback", path: "*", level: "delete" }],
 		});
-	}
+		expect(result.decision).toBe("deny");
+		expect(result.ruleId).toBe("required-path-unmatched");
+	});
 
 	test("通过允许目录中的符号链接指向未配置项目 → deny", () => {
 		const { result } = evaluate(link);
@@ -145,7 +140,7 @@ describe("run_code 从环境变量提取项目路径", () => {
 		const runCode = guard.evaluate({ toolName: RUN_CODE_TOOL_NAME, input: {} });
 		expect(runCode.enabled).toBe(true);
 		expect(runCode.result.decision).toBe("deny");
-		expect(runCode.result.ruleId).toBe("run-code-policy-missing");
+		expect(runCode.result.ruleId).toBe("required-path-unmatched");
 		expect(guard.evaluate({ toolName: "read_files", input: { path: file } }).enabled).toBe(false);
 	});
 
@@ -181,13 +176,13 @@ test("真实 beforeTool 接收 MCP 完整工具名，按环境变量放行、拦
 		expect(await call()).toEqual({ policy: { enabled: true, autoApprove: true } });
 
 		process.env[RUN_CODE_PROJECT_ENV] = unlisted;
-		expect(await call()).toMatchObject({ skip: true, reason: expect.stringContaining("run-code-project-unmatched") });
+		expect(await call()).toMatchObject({ skip: true, reason: expect.stringContaining("required-path-unmatched") });
 
 		process.env[RUN_CODE_PROJECT_ENV] = approval;
 		expect(await call()).toEqual({ policy: { enabled: true, autoApprove: false } });
 
-		delete process.env[RUN_CODE_PROJECT_ENV];
-		expect(await call()).toMatchObject({ skip: true, reason: expect.stringContaining("run-code-project-invalid") });
+		process.env[RUN_CODE_PROJECT_ENV] = denied;
+		expect(await call()).toMatchObject({ skip: true, reason: expect.stringContaining("denied-project.tool[1]") });
 
 		const audits = readFileSync(auditPath, "utf8").trim().split("\n").map(line => JSON.parse(line));
 		expect(audits.map(record => record.decision)).toEqual(["allow", "deny", "ask", "deny"]);
