@@ -1,0 +1,32 @@
+{
+	"name": "cline-permission-guard",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Path + command + user based permission control for Cline (allow/ask/deny)",
+	"license": "MIT",
+	"cline": {
+		"plugins": [
+			{
+				"paths": ["./src/plugin.ts"],
+				"capabilities": ["hooks"]
+			}
+		]
+	},
+	"scripts": {
+		"test": "bun test",
+		"check": "bun build ./src/plugin.ts ./src/hook.ts --target=node --outdir /tmp/cpg-build",
+		"smoke": "bun scripts/smoke.ts",
+		"verify": "bun scripts/verify-policy.ts",
+		"self-test": "bash scripts/self-test.sh",
+		"uninstall": "bash scripts/uninstall.sh"
+	},
+	"peerDependencies": {
+		"@cline/core": "*"
+	},
+	"peerDependenciesMeta": {
+		"@cline/core": {
+			"optional": true
+		}
+	}
+}

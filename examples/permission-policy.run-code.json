@@ -1,0 +1,43 @@
+{
+	"version": 4,
+	"defaults": {
+		"decision": "ask",
+		"unanalyzable": "ask"
+	},
+	"allow_auto_approve": true,
+	"paths": [
+		{
+			"id": "run-code-allowed",
+			"path": "~/projects/run-code-allowed/**",
+			"level": "custom",
+			"cline_tools": [
+				{
+					"match": "eda__run_code",
+					"decision": "allow"
+				}
+			]
+		},
+		{
+			"id": "run-code-denied",
+			"path": "~/projects/run-code-denied/**",
+			"level": "custom",
+			"cline_tools": [
+				{
+					"match": "eda__run_code",
+					"decision": "deny"
+				}
+			]
+		},
+		{
+			"id": "run-code-approval",
+			"path": "~/projects/run-code-approval/**",
+			"level": "custom",
+			"cline_tools": [
+				{
+					"match": "eda__run_code",
+					"decision": "ask"
+				}
+			]
+		}
+	]
+}

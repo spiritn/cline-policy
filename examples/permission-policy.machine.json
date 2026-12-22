@@ -1,0 +1,125 @@
+{
+	"_note": "v4 档位制通用机器配置示例，所有用户目录使用 ~。请按实际环境调整路径与权限。",
+	"version": 4,
+	"defaults": {
+		"decision": "ask",
+		"unanalyzable": "ask",
+		"case_insensitive": "auto"
+	},
+	"allow_auto_approve": true,
+	"on_config_error": "deny_all",
+	"rewrite_paths": false,
+	"audit": {
+		"enabled": true,
+		"path": "~/.cline/permission-audit.jsonl"
+	},
+	"scan_scripts": true,
+	"on_unreadable_script": "deny",
+	"deny_uninspectable": true,
+	"uninspectable_allowlist": [
+		"python",
+		"python3"
+	],
+	"deny_destructive_scripts": true,
+	"deny_unscanned_execution": true,
+	"deny_deep_commands": true,
+	"deep_command_allowlist": [
+		"git",
+		"java",
+		"javac",
+		"mvn",
+		"mvnw",
+		"gradle",
+		"gradlew",
+		"bun",
+		"npm",
+		"npx",
+		"pnpm",
+		"yarn",
+		"make",
+		"cmake",
+		"go",
+		"cargo",
+		"rustc",
+		"gcc",
+		"clang",
+		"pip",
+		"pip3"
+	],
+	"scan_ignore": [
+		"~/cline-permission-guard/scripts/verify-policy.ts",
+		"~/cline-permission-guard/scripts/check.ts",
+		"~/cline-permission-guard/src/levels.ts"
+	],
+	"rules": [
+		{
+			"id": "meta-tools-allow",
+			"tools": [
+				"ask_question",
+				"ask_followup_question",
+				"search_codebase",
+				"spawn_agent",
+				"ux_verifier",
+				"team_*"
+			],
+			"decision": "allow",
+			"reason": "无路径主体的元工具：不看文件、不执行命令（team_* 是 agent team 的编排工具，真正干活仍受管控）"
+		}
+	],
+	"paths": [
+		{
+			"id": "policy-file",
+			"path": "~/.cline/permission-policy.json",
+			"level": "read_only"
+		},
+		{
+			"id": "credentials",
+			"path": [
+				"~/.aws/**",
+				"~/.config/gcloud/**",
+				"**/.env",
+				"**/*.pem",
+				"**/id_rsa"
+			],
+			"description": "凭据类文件：一律拒绝（上面的 test-key 已单独放行读）",
+			"level": "no_read"
+		},
+		{
+			"id": "git-hooks",
+			"path": "**/.git/hooks/**",
+			"description": "git hook 会在 commit/push 时执行任意代码",
+			"level": "no_read"
+		},
+		{
+			"id": "guard-repo-allow",
+			"path": [
+				"~/Documents/cline-permission-guard",
+				"~/Documents/cline-permission-guard/**"
+			],
+			"description": "本插件仓库：目录内读/写/删一律 allow，不弹窗（凭据文件与 .git/hooks 仍由前面的规则拦）",
+			"level": "delete"
+		},
+		{
+			"id": "home-write",
+			"path": [
+				"~/Documents/cline_policy/",
+				"~/Documents/cline_policy/**"
+			],
+			"level": "delete"
+		},
+		{
+			"id": "bg-jobs",
+			"path": [
+				"~/.cline/data/plugins/background-shell/jobs/**"
+			],
+			"description": "background-terminal 自己的 job 目录：允许清理元数据（deleteLogs=true 仍需 delete 档）",
+			"level": "write_no_delete"
+		},
+		{
+			"id": "machine-readonly",
+			"path": "*",
+			"description": "其它所有本机路径：只读（写/删/提权/未列白名单的命令一律拒）",
+			"level": "read_only"
+		}
+	]
+}
