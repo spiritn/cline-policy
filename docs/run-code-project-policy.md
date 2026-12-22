@@ -8,13 +8,13 @@
 - 项目路径未命中规则时，直接返回 `deny`，即使普通工具的 `defaults.decision` 配置为 `allow`。
 - MCP 的实际调用参数保持原样。环境变量仅用于权限引擎判断，不需要给 MCP 工具增加 `path` 参数。
 
-接入时先确认 MCP 工具的完整注册名称以及提供项目路径的环境变量名。本仓库使用 `eda__run_code`、`PROJECT_PATH` 作为示例值。
+接入时先确认 MCP 工具的完整注册名称以及提供项目路径的环境变量名。本仓库使用 `example__run_code`、`PROJECT_PATH` 作为示例值。
 
 ## 1. Cline SDK 如何调用 MCP 工具
 
 Cline SDK 注册 MCP 工具时，通过 `createMcpTools()` 把 MCP Server 提供的工具包装为普通 `AgentTool`。默认完整名称为 `${serverName}__${toolName}`，名称带特殊字符或过长时还会做转换和截断。
 
-假设服务器名为 `eda`，工具名为 `run_code`，则 Hook 通常收到 `eda__run_code`。接入时可以在调试器中查看 `toolCall.toolName`、`input`，确认真实名称和参数类型。
+假设服务器名为 `example`，工具名为 `run_code`，则 Hook 通常收到 `example__run_code`。接入时可以在调试器中查看 `toolCall.toolName`、`input`，确认真实名称和参数类型。
 
 SDK 源码定位（[Cline SDK 参考版本](https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129)）
 
@@ -29,7 +29,7 @@ MCP 工具注册后，调用时与内置工具共用 `beforeTool`。例如：
 
 ```typescript
 async beforeTool({ toolCall, input }) {
-    // toolCall.toolName = "eda__run_code"
+    // toolCall.toolName = "example__run_code"
     // input = { code: "print('hello')" }
 }
 ```
@@ -84,7 +84,7 @@ requirePathRule?: boolean;
 文件 [src/extract.ts](../src/extract.ts)，先定义实际接入时需要替换的两个名称。
 
 ```typescript
-export const RUN_CODE_TOOL_NAME = "eda__run_code";
+export const RUN_CODE_TOOL_NAME = "example__run_code";
 export const RUN_CODE_PROJECT_ENV = "PROJECT_PATH";
 ```
 
@@ -201,7 +201,7 @@ enabled: policy.sources.length > 0 || extraction.subjects.some(
   "path": "~/projects/run-code-allowed/**",
   "level": "custom",
   "cline_tools": [
-    { "match": "eda__run_code", "decision": "allow" }
+    { "match": "example__run_code", "decision": "allow" }
   ]
 }
 ```

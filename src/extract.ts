@@ -18,7 +18,7 @@ const MAX_GLOB_RESULTS = 512;
 // Cline SDK 注册 MCP 工具时，默认把 serverName 和 toolName 拼成 serverName__toolName。
 // 这里使用完整工具名精确匹配，避免误拦同样叫 run_code 的其它 MCP 服务。
 // 实际接入时，以下两个值需要替换为实际注册的工具名、业务约定的环境变量名。
-export const RUN_CODE_TOOL_NAME = "eda__run_code";
+export const RUN_CODE_TOOL_NAME = "example__run_code";
 export const RUN_CODE_PROJECT_ENV = "PROJECT_PATH";
 
 /** Programs whose bare (slash-less) arguments are file paths. */

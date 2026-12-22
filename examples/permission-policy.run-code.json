@@ -12,7 +12,7 @@
 			"level": "custom",
 			"cline_tools": [
 				{
-					"match": "eda__run_code",
+					"match": "example__run_code",
 					"decision": "allow"
 				}
 			]
@@ -23,7 +23,7 @@
 			"level": "custom",
 			"cline_tools": [
 				{
-					"match": "eda__run_code",
+					"match": "example__run_code",
 					"decision": "deny"
 				}
 			]
@@ -34,7 +34,7 @@
 			"level": "custom",
 			"cline_tools": [
 				{
-					"match": "eda__run_code",
+					"match": "example__run_code",
 					"decision": "ask"
 				}
 			]

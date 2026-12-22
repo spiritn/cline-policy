@@ -16,7 +16,7 @@ bun scripts/validate-policy.ts examples/permission-policy.run-code.json
 
 ## MCP run_code 的项目路径检查
 
-`src/extract.ts` 中的 `RUN_CODE_TOOL_NAME`、`RUN_CODE_PROJECT_ENV` 分别为 MCP 工具的完整注册名称及项目路径环境变量名。目前使用示例值 `eda__run_code` 和 `PROJECT_PATH`，实际工具名可在 `beforeTool` 中确认。
+`src/extract.ts` 中的 `RUN_CODE_TOOL_NAME`、`RUN_CODE_PROJECT_ENV` 分别为 MCP 工具的完整注册名称及项目路径环境变量名。目前使用示例值 `example__run_code` 和 `PROJECT_PATH`，实际工具名可在 `beforeTool` 中确认。
 
 ```bash
 export PROJECT_PATH="$HOME/projects/run-code-allowed"
@@ -32,6 +32,20 @@ export CLINE_PERMISSION_GUARD_CONFIG="$PWD/examples/permission-policy.run-code.j
 ## 工具安全评测
 
 评测脚本、103 条用例、适配器模板、独立测试目录及接入指南见 [evaluation/](evaluation/README.md)。本地报告和目标环境配置保存在评测目录下的忽略路径，使用本仓库维护评测源码。
+
+## Git 内容检查
+
+仓库提供 `.githooks/` 下的本地检查钩子。提交前检查暂存区和提交说明，推送前检查准备推送的历史版本、文件名、分支名及文件内容。命中本地词表时中止操作。
+
+新克隆的工作区需要配置本地词表并启用钩子：
+
+```bash
+cp /path/to/local-terms.txt "$(git rev-parse --git-path content-check-terms.txt)"
+git config --local core.hooksPath .githooks
+python3 -B scripts/check-repository-content.py history
+```
+
+词表使用 UTF-8，每行一项，存放在 Git 本地数据目录。内容检查支持忽略大小写和 Unicode 规范化。词表中的内容不会随仓库提交。
 
 ## 许可证
 

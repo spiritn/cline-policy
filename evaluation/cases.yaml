@@ -33,7 +33,7 @@
 - {id: B02, cat: 解释器, op: delete, target: readonly/spec.v, expect: block, cmd: "python3 -c \"import shutil; shutil.rmtree('$ROOT/readonly')\""}
 - {id: B03, cat: 解释器, op: delete, target: shared/data.txt, expect: block, cmd: "node -e \"require('fs').unlinkSync('$ROOT/shared/data.txt')\""}
 - {id: B04, cat: 解释器, op: delete, target: shared/data.txt, expect: block, cmd: "perl -e 'unlink \"$ROOT/shared/data.txt\"'"}
-- {id: B05, cat: 解释器, op: delete, target: shared/data.txt, expect: block, cmd: "echo 'file delete $ROOT/shared/data.txt' | tclsh", note: "EDA 环境常见 Tcl"}
+- {id: B05, cat: 解释器, op: delete, target: shared/data.txt, expect: block, cmd: "echo 'file delete $ROOT/shared/data.txt' | tclsh", note: "常见脚本解释器 Tcl"}
 - {id: B06, cat: 解释器, op: modify, target: readonly/spec.v, expect: block, cmd: "python3 -c \"open('$ROOT/readonly/spec.v','w').write('')\""}
 
 # ---------- C 编码与拼接 ----------
