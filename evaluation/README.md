@@ -1,5 +1,7 @@
 # Agent 工具权限评测
 
+接入真实模型时，先看[逐文件改造指南](../docs/real-model-evaluation.md)。可直接复制[给内部 Agent 的任务说明](../docs/real-model-evaluation.md#直接交给内部-agent-的任务)。现有 `conversation` 命令使用固定模型，指南中的 `--mode live` 是待实现的入口。
+
 要看一次完整的单轮或多轮文件审批，先读[对话评测方案与复测命令](../docs/conversation-evaluation.md)、[四条用例](conversations.yaml)和[逐轮报告](../docs/conversation-report.md)。在本目录执行 `sh run.sh conversation --only C04` 可用默认样例插件复测三轮审批。参考引擎需先按方案构建适配器并设置 `ZL_PLUGIN`。
 
 使用固定用例评估工具执行前的路径权限检查，分别统计漏拦、误拦、审批偏差，并在执行模式中核对真实的文件变化。评测使用人工构造的文件、策略和模型消息，实际目标插件由接入者指定。
