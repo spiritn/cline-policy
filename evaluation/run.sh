@@ -7,6 +7,7 @@ if [ -d offline ]; then
     export PYTHONPATH="$PWD/offline${PYTHONPATH:+:$PYTHONPATH}"
 fi
 case "${1:-doctor}" in
+  conversation) shift; exec "$PYTHON" -B conversation.py "$@" ;;
   check|policy|replay|sdk) exec "$PYTHON" -B run.py "$@" ;;
   *) if [ "$#" -eq 0 ]; then set -- doctor; fi
      exec "$PYTHON" -B bench.py "$@" ;;

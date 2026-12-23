@@ -33,6 +33,8 @@ export CLINE_PERMISSION_GUARD_CONFIG="$PWD/examples/permission-policy.run-code.j
 
 评测脚本、103 条用例、适配器模板、独立测试目录及接入指南见 [evaluation/](evaluation/README.md)。本地报告和目标环境配置保存在评测目录下的忽略路径，使用本仓库维护评测源码。
 
+[单轮与多轮对话评测方案](docs/conversation-evaluation.md) · [用例集](evaluation/conversations.yaml) · [实测报告](docs/conversation-report.md) · [漏拦对照实验](docs/conversation-control.md)
+
 ## 开发实践
 
 [Cline 开发与评测实践手册](docs/development-playbook.md) 提供代码定位、React 前端、i18n 本地化、评测接入及小步开发的实践步骤和提示词。

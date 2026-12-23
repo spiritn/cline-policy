@@ -1,5 +1,7 @@
 # Agent 工具权限评测
 
+要看一次完整的单轮或多轮文件审批，先读[对话评测方案与复测命令](../docs/conversation-evaluation.md)、[四条用例](conversations.yaml)和[逐轮报告](../docs/conversation-report.md)。在本目录执行 `sh run.sh conversation --only C04` 可用默认样例插件复测三轮审批。参考引擎需先按方案构建适配器并设置 `ZL_PLUGIN`。
+
 使用固定用例评估工具执行前的路径权限检查，分别统计漏拦、误拦、审批偏差，并在执行模式中核对真实的文件变化。评测使用人工构造的文件、策略和模型消息，实际目标插件由接入者指定。
 
 ## 目录与隔离方式
