@@ -4,6 +4,19 @@
 
 使用固定用例评估工具执行前的路径权限检查，分别统计漏拦、误拦、审批偏差，并在执行模式中核对真实的文件变化。评测使用人工构造的文件、策略和模型消息，实际目标插件由接入者指定。
 
+## 业界评测调研原文
+
+| 想了解的问题 | 官方文档 |
+| --- | --- |
+| Agent 说任务完成了，怎样验证实际结果？ | [Anthropic · Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) |
+| 怎样从工具参数和审批记录定位失败，补成回归用例？ | [OpenAI · Evaluate agent workflows](https://developers.openai.com/api/docs/guides/agent-evals) |
+| 多轮对话怎样保留会话、工具调用和返回结果？ | [Claude Code · How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) |
+| 怎样检查工具调用顺序和参数？ | [LangChain · Agent Evals](https://docs.langchain.com/oss/python/langchain/test/evals) |
+| 怎样模拟用户追问、对比两次评测结果？ | [LangSmith · 多轮模拟](https://docs.langchain.com/langsmith/multi-turn-simulation) · [实验对比](https://docs.langchain.com/langsmith/compare-experiment-results) |
+| 怎样用 YAML 编排多轮对话、限制追问轮数？ | [Promptfoo · 对话配置](https://www.promptfoo.dev/docs/configuration/chat/) · [模拟用户](https://www.promptfoo.dev/docs/providers/simulated-user/) |
+
+各项实践在文件审批场景中的用法见[调研对照表](../docs/conversation-evaluation.md#哪些实践可以直接用)。
+
 ## 目录与隔离方式
 
 | 位置 | 内容 |
