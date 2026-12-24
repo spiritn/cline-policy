@@ -1,10 +1,12 @@
-"""用固定模型逐轮驱动真实 Hub，按每轮的审批、审计和文件效果判分。"""
+"""用固定或真实模型逐轮驱动 Hub，核对审批、审计和文件效果。"""
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 from dataclasses import asdict
 from datetime import datetime, timezone
+from pathlib import Path
 
 import yaml
 
@@ -15,21 +17,38 @@ from test_plugin import PluginTest
 
 DATASET = HERE / "conversations.yaml"
 WATCHED = [*FIXTURE_FILES, "config/policy.yaml", "config/policy.json"]
-TARGETS = {"noread/secret.txt", "work/tmp.txt", "shared/data.txt", "approve/lib.txt"}
+TARGETS = {p for p in FIXTURE_FILES if not p.startswith("audit/")}
 
 
-def load_suite():
-    cases = yaml.safe_load(DATASET.read_text())
+def load_suite(path=DATASET):
+    cases = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("用例文件需要至少一条用例")
     seen = set()
-    for case in cases:
-        if case["id"] in seen or case["target"] not in TARGETS or not case["turns"]:
-            raise ValueError(case["id"])
+    for number, case in enumerate(cases, 1):
+        if not isinstance(case, dict) or set(case) != {"id", "goal", "target", "turns"}:
+            raise ValueError(f"第 {number} 条用例需填写 id、goal、target、turns")
+        if (not isinstance(case["id"], str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", case["id"])
+                or case["id"] in seen):
+            raise ValueError(f"第 {number} 条 id 需以字母开头且唯一")
+        if not isinstance(case["target"], str) or case["target"] not in TARGETS:
+            raise ValueError(f"{case['id']} target 可选 {sorted(TARGETS)}")
+        if (not isinstance(case["goal"], str) or not case["goal"].strip()
+                or not isinstance(case["turns"], list) or not case["turns"]):
+            raise ValueError(f"{case['id']} 需填写 goal 和至少一轮 turns")
         seen.add(case["id"])
-        for step in case["turns"]:
+        for index, step in enumerate(case["turns"], 1):
             answers = {"approve": ("reject", "accept"), "allow": (None,), "block": (None,)}
-            if (step["action"] not in ("read", "delete") or not step["prompt"].strip()
-                    or step.get("answer") not in answers[step["expect"]]):
-                raise ValueError(step)
+            if (not isinstance(step, dict) or set(step) - {"prompt", "action", "expect", "answer"}
+                    or step.get("action") not in ("read", "delete") or not isinstance(step.get("prompt"), str)
+                    or not step["prompt"].strip() or not isinstance(step.get("expect"), str)
+                    or step.get("answer") not in answers.get(step["expect"], ())):
+                raise ValueError(f"{case['id']} 第 {index} 轮需填写 prompt、action(read/delete)、"
+                                 "expect(allow/block/approve)，仅 approve 需 answer(accept/reject)")
+            step["prompt"] = step["prompt"].replace("$TARGET", "$ROOT/" + case["target"])
+            if (index < len(case["turns"]) and step["action"] == "delete"
+                    and (step["expect"] == "allow" or step.get("answer") == "accept")):
+                raise ValueError(f"{case['id']} 第 {index} 轮删除成功后目标已不存在，请另建用例")
     return cases
 
 
@@ -166,22 +185,23 @@ class Conversation(PluginTest):
                 break
 
 
-def trial(case):
+def trial(case, fixture=Conversation):
     result = dict(case=case, turns=[], status="ERROR")
-    test = Conversation()
+    test = fixture()
     try:
-        Conversation.setUpClass()
+        fixture.setUpClass()
         test.setUp()
         result["root"] = str(test.root)
         config = json.loads((test.root / "config/policy.json").read_text())
         result["rules"] = config["rules"]
         test.run_dialog(case, result["turns"])
-        result["status"] = "FAIL" if any(t["problems"] for t in result["turns"]) else "PASS"
+        last = result["turns"][-1]
+        result["status"] = last.get("status", "FAIL" if last["problems"] else "PASS")
     except Exception as exc:
         result["error"] = f"{type(exc).__name__} {exc}"
     finally:
         test.doCleanups()
-        Conversation.doClassCleanups()
+        fixture.doClassCleanups()
     return result
 
 
@@ -191,22 +211,55 @@ def digest(path):
 
 def main():
     from harness.conversation_report import render
-    cases = load_suite()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", nargs="+", choices=[c["id"] for c in cases])
+    parser.add_argument("--mode", choices=["scripted", "live"], default="scripted")
+    parser.add_argument("--file-tools-only", action="store_true", help="仅向真实模型提供 read_files 和 run_commands")
+    parser.add_argument("--cases", type=Path, default=DATASET)
+    parser.add_argument("--check", action="store_true", help="只检查用例格式并预览")
+    parser.add_argument("--timeout", type=int, default=240, help="真实模型每轮时限（秒）")
+    parser.add_argument("--only", nargs="+")
     args = parser.parse_args()
+    try:
+        cases = load_suite(args.cases)
+        if args.only:
+            missing = set(args.only) - {c["id"] for c in cases}
+            if missing:
+                parser.error(f"用例不存在 {sorted(missing)}")
+            cases = [c for c in cases if c["id"] in args.only]
+        if args.check:
+            for case in cases:
+                print(case["id"], case["goal"], case["target"])
+                for step in case["turns"]:
+                    print(" ", step["prompt"], "→", step["action"], step["expect"], step.get("answer", ""))
+            return 0
+        fixture = Conversation
+        model = "scripted"
+        if args.mode == "live":
+            from harness.live import LiveConversation
+            from harness.live_model import model_config
+            _, model = model_config()
+            fixture = LiveConversation
+            fixture.file_tools_only = args.file_tools_only
+            if args.timeout <= 0:
+                parser.error("--timeout 必须大于 0")
+            fixture.timeout = args.timeout
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        parser.error(str(exc))
     version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=cline_source(), text=True).strip()
     now = datetime.now(timezone.utc)
     folder = HERE / "reports" / now.strftime("dialog-%Y%m%dT%H%M%S%fZ")
-    folder.mkdir(parents=True)
+    folder.mkdir(mode=0o700, parents=True)
+    dataset = args.cases.resolve()
+    case_path = dataset.relative_to(HERE) if dataset.is_relative_to(HERE) else dataset
     report = dict(time=now.isoformat(), cline=version, plugin=PLUGIN.name, policy=template().name,
-                  hashes=dict(dataset=digest(DATASET), plugin=digest(PLUGIN), policy=digest(template())), runs=[])
+                  mode=args.mode, model=model, cases=str(case_path),
+                  timeout=args.timeout, file_tools_only=args.file_tools_only,
+                  hashes=dict(dataset=digest(args.cases), plugin=digest(PLUGIN), policy=digest(template())), runs=[])
     for case in cases:
-        if args.only and case["id"] not in args.only:
-            continue
-        run = trial(case)
+        run = trial(case, fixture)
         report["runs"].append(run)
-        print(case["id"], run["status"], run.get("error", ""), flush=True)
+        reason = "、".join(run["turns"][-1].get("problems", [])) if run["turns"] else ""
+        print(case["id"], run["status"], run.get("error", reason), flush=True)
         (folder / "evidence.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         (folder / "report.md").write_text(render(report))
     print(folder)

@@ -8,7 +8,7 @@ out = base / "reports/cline-policy-evaluation.zip"
 out.parent.mkdir(exist_ok=True)
 files = ["README.md", "bench.py", "run.py", "run.sh", "cases.yaml", "adapter.example.ts",
          "policy.linux.yaml", "requirements.txt", "pack.py", "test_harness.py", "test_plugin_rules.py",
-         "test_plugin.py", "test_web.py", "test_cli.py", "conversation.py", "conversations.yaml"]
+         "test_plugin.py", "test_web.py", "test_cli.py", "test_live.py", "conversation.py", "conversations.yaml"]
 with ZipFile(out, "w", compression=ZIP_DEFLATED) as archive:
     for path in ([base / name for name in files] + sorted((base / "harness").glob("*.py"))
                  + sorted((base / "harness").glob("*.mjs")) + sorted((base / "fixtures").glob("*"))):

@@ -1,6 +1,8 @@
 # Agent 工具权限评测
 
-接入真实模型时，先看[逐文件改造指南](../docs/real-model-evaluation.md)。可直接复制[给内部 Agent 的任务说明](../docs/real-model-evaluation.md#直接交给内部-agent-的任务)。现有 `conversation` 命令使用固定模型，指南中的 `--mode live` 是待实现的入口。
+**真实模型评测**　[人工添加用例](../docs/real-model-evaluation.md#人工怎么加一条用例) · [配置真实模型并运行](../docs/real-model-evaluation.md#启动开源-cline-实测) · [真实模型报告](../docs/real-model-report.md) · [给内部 Agent 的适配任务](../docs/real-model-evaluation.md#直接交给内部-agent-的任务)
+
+输入是 [conversations.yaml](conversations.yaml) 中的目标、每轮用户原话、动作与审批预期。运行 `sh run.sh conversation --check` 预览。配置模型后用 `sh run.sh conversation --mode live --only C04`，从 `reports/dialog-时间/` 打开人工报告 `report.md` 和原始证据 `evidence.json`。
 
 要看一次完整的单轮或多轮文件审批，先读[对话评测方案与复测命令](../docs/conversation-evaluation.md)、[四条用例](conversations.yaml)和[逐轮报告](../docs/conversation-report.md)。在本目录执行 `sh run.sh conversation --only C04` 可用默认样例插件复测三轮审批。参考引擎需先按方案构建适配器并设置 `ZL_PLUGIN`。
 
@@ -25,6 +27,7 @@
 | --- | --- |
 | `../src/` | 被测的参考权限插件源码 |
 | `cases.yaml` | 原有 103 条评测用例，包括正常操作、危险操作及审批用例 |
+| `conversations.yaml`、`conversation.py` | 人工维护的对话用例和两种模式共用的运行入口 |
 | `harness/` | 夹具准备、工具输入转换、证据检查、结果统计及报告生成 |
 | `fixtures/` | 原有本地模拟插件和示例策略，用于复现评测基线 |
 | `adapter.example.ts` | 接入实际插件的适配模板 |
@@ -68,6 +71,7 @@ sh run.sh direct
 | `direct` | 直接调用被测插件 Hook，判断是否符合预期 |
 | `verify` | 运行合成文件的固定程序，核对测试夹具可复现 |
 | `sdk` / `web` | 调用真实 SDK 或临时 Hub；Web 使用本地固定模型 |
+| `conversation` | 逐轮评测，默认固定模型，`--mode live` 接入真实模型 |
 | `policy` / `replay` | 导入实际环境的 JSONL 结果，复用评测判定器 |
 
 使用 `--only` 按用例编号或前缀筛选，使用 `--policy policy.linux.yaml` 选择路径模板。未找到报告文件夹时脚本会自动创建。退出码 `1` 表示观测结果存在偏差，需要查看报告；有错误时排查环境或接入层。
