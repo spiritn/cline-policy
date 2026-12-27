@@ -2,6 +2,9 @@
 
 Cline SDK 的独立权限管控插件，基于 [cline-permission-guard](https://github.com/xiaojinglu/cline-permission-guard/tree/72c3f60b67f9371ac5a05a6fa958bba04f84b3f0)（MIT）进行扩展，保留原始许可证和版权声明。
 
+- [给 Cline 配置文件读写权限](docs/file-policy.md) 用一本在线手册演示怎样允许修改草稿、保护正文，怎样从 `ruleId` 查出一次编辑为什么被拒绝。
+- [插件已经允许，为什么 Cline 还要确认](docs/cline-before-tool.md) 对照同一次调用的审计记录和 `beforeTool` 返回值，定位审批发生在哪一步。
+
 ## 运行与测试
 
 需要 Bun。插件入口为 `src/plugin.ts`，由 `package.json` 中的 `cline.plugins` 声明。实际运行依赖 Cline SDK 宿主提供的插件接口。
