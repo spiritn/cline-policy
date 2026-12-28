@@ -4,6 +4,7 @@ Cline SDK 的独立权限管控插件，基于 [cline-permission-guard](https://
 
 - [给 Cline 配置文件读写权限](docs/file-policy.md) 用一本在线手册演示怎样允许修改草稿、保护正文，怎样从 `ruleId` 查出一次编辑为什么被拒绝。
 - [插件已经允许，为什么 Cline 还要确认](docs/cline-before-tool.md) 对照同一次调用的审计记录和 `beforeTool` 返回值，定位审批发生在哪一步。
+- [脚本运行时才知道路径，怎样限制写入](docs/sandbox-and-approval.md) 用同一本手册演示多目录权限、`run_code` 隔离与单次审批，区分插件现有能力和独立执行端实验。
 
 ## 运行与测试
 
