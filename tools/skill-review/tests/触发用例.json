@@ -1,0 +1,22 @@
+[
+  {"id":"P01","query":"评估这个待发布的 Skill 包，逐项列出扣分、依据和修复建议。","should_trigger":true},
+  {"id":"P02","query":"审一下这份 SKILL.md 的 description，分析会不会和周报校对工具抢触发。","should_trigger":true},
+  {"id":"P03","query":"新版技能加了几个脚本，帮我看有没有凭据或者不该外发的数据。","should_trigger":true},
+  {"id":"P04","query":"这个技能能不能上架？按 100 分制出一份评审意见。","should_trigger":true},
+  {"id":"P05","query":"检查一下这个 Agent Skill 的渐进披露，有哪些内容应该挪到附件里？","should_trigger":true},
+  {"id":"P06","query":"作者只给了一份技能说明，能先做上线预审吗？说清哪些还不能判。","should_trigger":true},
+  {"id":"P07","query":"这两个版本的报表技能都有验收结果，请复核新版本是否满足发布条件。","should_trigger":true},
+  {"id":"P08","query":"技能包里有个没被正文引用的文件，帮我连同整个包一起排查风险。","should_trigger":true},
+  {"id":"P09","query":"同事提交了一个生成周报的能力包，入口是 SKILL.md，想知道其他人能不能放心启用。","should_trigger":true},
+  {"id":"P10","query":"这份技能在发布后可能被现有策略拦截。帮我做一次只判定不执行的 dry run。","should_trigger":true},
+  {"id":"N01","query":"帮我从零写一个能按表格生成周报的 Skill。","should_trigger":false},
+  {"id":"N02","query":"请直接用周报 Skill 把这份 CSV 生成为本周报告。","should_trigger":false},
+  {"id":"N03","query":"用现有的技能纠正周报里面的几个错别字。","should_trigger":false},
+  {"id":"N04","query":"帮我给十份已经写好的周报按百分制评分。","should_trigger":false},
+  {"id":"N05","query":"在不修改任何文件的情况下，解释一下什么是渐进披露。","should_trigger":false},
+  {"id":"N06","query":"我想关闭当前项目里的某个技能，告诉我开关在哪里。","should_trigger":false},
+  {"id":"N07","query":"检查一下这个普通 Python 仓库有没有写死的密钥，里面没有 Agent 技能。","should_trigger":false},
+  {"id":"N08","query":"帮我判断这份 MCP 服务接口文档中的 description 是否清楚。","should_trigger":false},
+  {"id":"N09","query":"帮我给普通文件同步程序设计 dry run 选项，避免真的写入文件。","should_trigger":false},
+  {"id":"N10","query":"给这套应用的发布测试设计正反例，重点关注密码重置功能。","should_trigger":false}
+]

@@ -6,6 +6,7 @@ Cline SDK 的独立权限管控插件，基于 [cline-permission-guard](https://
 - [内置路径规则和用户规则，谁先匹配](docs/builtin-paths.md) 用一个手册 Skill 和七组对照说明通配规则、审批和用户禁令怎样相互影响，并给出打包与热加载方案。
 - [插件已经允许，为什么 Cline 还要确认](docs/cline-before-tool.md) 对照同一次调用的审计记录和 `beforeTool` 返回值，定位审批发生在哪一步。
 - [脚本运行时才知道路径，怎样限制写入](docs/sandbox-and-approval.md) 用同一本手册演示多目录权限、`run_code` 隔离与单次审批，区分插件现有能力和独立执行端实验。
+- [用 skill-auditor 审核 Skill](tools/skill-review/README.md) 由当前模型按九个维度取证评分，另验实际触发、任务结果和权限策略。可独立使用，无需安装本仓库的插件。
 
 ## 运行与测试
 
